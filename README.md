@@ -359,7 +359,9 @@ Steps to recreate from scratch:
 1. Push `main` to GitHub.
 2. Render → **New → Blueprint** → connect `BEunique564/Onvora` → provide `DATABASE_URL` (Render Postgres
    external URL or Neon) → **Apply**.
-3. Optionally run `python -m app.seed` from the `onvora-api` Shell for demo data.
+3. After each push, use **Manual Deploy → Deploy latest commit** on `onvora-api` and `onvora-web` (or
+   enable auto-deploy in service settings). Optionally run `python -m app.seed` from the `onvora-api`
+   Shell for demo data.
 4. Add `GOOGLE_CLIENT_ID` and/or email provider env vars on `onvora-api` when enabling Google / real OTP
    delivery. Blueprint env changes are applied via **Manual sync → Approve**.
 5. If you use a custom domain or another web host (Netlify/Vercel), update `BACKEND_URL` on the web

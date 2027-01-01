@@ -109,8 +109,9 @@ Stop with `docker compose down` (add `-v` to wipe the database volume).
 
 ## 3. Production on Render (API + web + Postgres)
 
-`render.yaml` is a Blueprint for both the API and the web app. Pushing to `main` deploys both once
-the Blueprint is connected.
+`render.yaml` is a Blueprint for both the API and the web app. Pushing to `main` makes the new commit
+available; use **Manual Deploy → Deploy latest commit** on each service (or enable auto-deploy in the
+service settings). Blueprint configuration/env changes are applied with **Manual sync → Approve**.
 
 ### 3.1 Push the repository
 
@@ -203,8 +204,8 @@ requests (outside demo accounts) — no silent failure.
 6. Admin login → `/admin` → Audit integrity card shows a valid chain.
 
 > Render free web services spin down after inactivity; the first request may take ~30–60 seconds.
-> A new deploy updates both services automatically from `main`. Blueprint env-var changes need
-> **Manual sync → Approve** in the Blueprint page.
+> After pushing to `main`, trigger **Manual Deploy → Deploy latest commit** on each service (or enable
+> auto-deploy); Blueprint configuration/env changes need **Manual sync → Approve** in the Blueprint page.
 
 ---
 
@@ -295,5 +296,6 @@ service, or set `onvora-web`'s `BACKEND_URL` and the API's origins accordingly.
 - `.github/workflows/ci.yml` runs on pushes and pull requests to `main`: backend lint, migration
   reversibility (`upgrade → check → downgrade base → upgrade`), 39 tests against PostgreSQL 18,
   frontend lint/typecheck/build, and Docker image builds.
-- Render deploys both services on push to `main` once the Blueprint is connected.
+- Render serves both services from `main`; deploy updates with **Manual Deploy → Deploy latest commit**
+  (or enable auto-deploy on each service).
 - `.github/dependabot.yml` groups weekly minor/patch dependency updates and ignores major versions.
