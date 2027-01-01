@@ -1,0 +1,25 @@
+# Netlify configuration for the ONVORA web app.
+#
+# The site builds the Next.js application in ./frontend using Netlify's
+# automatic Next.js runtime. Set BACKEND_URL in Site configuration ->
+# Environment variables to the public URL of the ONVORA API (Render).
+#
+# Local `netlify dev` is not required: Next.js itself proxies /api/* to
+# BACKEND_URL (see frontend/next.config.ts), both locally and in production.
+
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

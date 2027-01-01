@@ -1,0 +1,32 @@
+[project]
+name = "onvora-api"
+version = "1.0.0"
+description = "ONVORA - AI-powered B2B procurement marketplace API"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C4"]
+ignore = ["B008", "S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/core/config.py" = ["S105"]
+"app/core/security.py" = ["S105"]
+"app/data/categories.py" = ["E501"]
+"app/seed.py" = ["S105"]
+"app/services/ai_rules.py" = ["E501"]
+"tests/*" = ["S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/seed.py", "migrations/*"]

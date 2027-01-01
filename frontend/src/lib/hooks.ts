@@ -1,0 +1,21 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+import type { Category, StatesResponse } from "@/lib/types";
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ["meta", "categories"],
+    queryFn: () => api<{ items: Category[]; total: number }>("/meta/categories"),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useStates() {
+  return useQuery({
+    queryKey: ["meta", "states"],
+    queryFn: () => api<StatesResponse>("/meta/states"),
+    staleTime: 60 * 60_000,
+  });
+}

@@ -1,0 +1,98 @@
+"""Import all models so SQLAlchemy metadata and Alembic autogenerate see every table."""
+
+from app.models.award import (
+    Contract,
+    ContractVersion,
+    DeliveryMilestone,
+    Dispute,
+    Invoice,
+    Payment,
+    PaymentProviderEvent,
+    PurchaseOrder,
+    Review,
+)
+from app.models.base import Base
+from app.models.comms import AIAgentSession, AuditChainState, AuditLog, IdempotencyKey, Notification
+from app.models.core import (
+    Category,
+    MatchingWeightConfig,
+    Organisation,
+    OrganisationCategory,
+    OrganisationInvitation,
+    OrganisationMember,
+    RefreshToken,
+    User,
+)
+from app.models.files import Document, DocumentBlob
+from app.models.quotation import (
+    CounterOffer,
+    Negotiation,
+    NegotiationMessage,
+    Quotation,
+    QuotationAttachment,
+    QuotationItem,
+    QuotationVersion,
+)
+from app.models.request import (
+    ProcurementRequest,
+    RequestAttachment,
+    RequestInvitation,
+    RequestSpecification,
+    VendorMatch,
+)
+from app.models.vendor import (
+    CatalogueItem,
+    SavedVendor,
+    Vendor,
+    VendorCategory,
+    VendorMember,
+    VendorServiceLocation,
+    VendorVerification,
+)
+
+__all__ = [
+    "Base",
+    "User",
+    "RefreshToken",
+    "Category",
+    "Organisation",
+    "OrganisationMember",
+    "OrganisationInvitation",
+    "OrganisationCategory",
+    "MatchingWeightConfig",
+    "Vendor",
+    "VendorMember",
+    "VendorCategory",
+    "VendorServiceLocation",
+    "VendorVerification",
+    "CatalogueItem",
+    "SavedVendor",
+    "Document",
+    "DocumentBlob",
+    "ProcurementRequest",
+    "RequestSpecification",
+    "RequestAttachment",
+    "RequestInvitation",
+    "VendorMatch",
+    "Quotation",
+    "QuotationItem",
+    "QuotationVersion",
+    "QuotationAttachment",
+    "Negotiation",
+    "NegotiationMessage",
+    "CounterOffer",
+    "PurchaseOrder",
+    "Contract",
+    "ContractVersion",
+    "DeliveryMilestone",
+    "Invoice",
+    "Payment",
+    "Review",
+    "Dispute",
+    "PaymentProviderEvent",
+    "Notification",
+    "AuditLog",
+    "AuditChainState",
+    "IdempotencyKey",
+    "AIAgentSession",
+]
