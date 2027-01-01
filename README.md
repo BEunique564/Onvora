@@ -46,8 +46,17 @@ contracts, milestones, invoices, payments, reviews and disputes in one mobile-fi
 - **AI with deterministic fallback** — requirement extraction, quotation comparison and negotiation
   drafting work with zero API keys (`AI_PROVIDER=rules`). Optional OpenAI-compatible output is
   schema-validated, grounded and automatically falls back. AI never invents prices, ratings or commitments.
+- **Scale-ready & AI-agent hardened** — optional Redis-backed atomic rate limits shared across API
+  replicas (automatic in-memory fallback), stateless JWT auth, hot-path PostgreSQL indexes, JSON body
+  limits, strict CSP/COOP/CORP/HSTS browser hardening, body-size guards and a tamper-evident audit chain.
+- **Bidding & negotiation intelligence** — buyer-only `bid-insights` computes lowest/average/spread,
+  negotiation room, budget/deadline signals and a recommended next action exclusively from bids received
+  on that request (never invented market prices, never LLM-generated), alongside 1-to-1 negotiation and
+  counter-offers.
+- **Mobile & laptop ready** — installable PWA manifest with app shortcuts, mobile bottom navigation,
+  responsive grids, SEO `robots`/`sitemap`, skeleton loading states and strict CSP.
 - **Production-ready delivery** — 45-table PostgreSQL schema with reversible Alembic migrations
-  (`0001_initial` → `0002_passwordless_identity`), 39 backend tests, CI/CD, Docker Compose and a
+  (`0001_initial` → `0002_passwordless_identity`), 43 backend tests, CI/CD, Docker Compose and a
   Render Blueprint that provisions both API and web from GitHub.
 
 ## Demo accounts
@@ -143,7 +152,7 @@ AI architecture and design decisions ([docs/DECISIONS.md](docs/DECISIONS.md)).
 | Database | PostgreSQL 16+ (tested on 18); UUID keys, `NUMERIC(14,2)`, JSONB, CHECK-constrained enums, 45 tables |
 | Auth | Password (Argon2id) · Email OTP (hashed, single-use) · Google Identity Services ID token · JWT access + rotating refresh tokens |
 | AI | Deterministic rules engine (default) + optional OpenAI-compatible Chat Completions with strict JSON schema validation and automatic fallback |
-| Quality | pytest (39 tests), ruff, ESLint 9, TypeScript strict, GitHub Actions CI, Dependabot |
+| Quality | pytest (43 tests), ruff, ESLint 9, TypeScript strict, GitHub Actions CI, Dependabot |
 | Delivery | Docker multi-stage images, Docker Compose, Render Blueprint (API + web + Postgres), Netlify/Vercel alternatives |
 
 ## Repository structure
@@ -291,6 +300,8 @@ Copy the examples: `backend/.env.example` → `backend/.env`, `frontend/.env.exa
 | `AI_PROVIDER` | `rules` | `rules` (offline, deterministic) or `openai` / `openai_compatible` |
 | `AI_API_KEY` / `AI_MODEL` / `AI_BASE_URL` | empty / `gpt-4o-mini` / OpenAI | Optional LLM |
 | `MAX_UPLOAD_BYTES` | `10485760` | Upload limit (10 MB) |
+| `REDIS_URL` | empty | Optional Redis URL for shared atomic rate limits across replicas (falls back to memory) |
+| `MAX_JSON_BODY_BYTES` | `1048576` | Reject oversized JSON bodies before parsing |
 | `BACKEND_URL` (frontend) | `http://127.0.0.1:8000` | Server-side target for `/api/*` and `/health*` rewrites; set at build time |
 
 ## Testing & quality gates
@@ -311,7 +322,9 @@ npm run build
 ```
 
 - Override the test database with `TEST_DATABASE_URL` (CI uses a PostgreSQL 18 service container).
-- The **39 backend tests** cover: money rounding and server totals, validators, reference codes, AI JSON
+- The **43 backend tests** cover: bidding intelligence (received-bid-only math, tenant isolation,
+  signals, counter-offers), JSON body limits, rate limiter behavior, money rounding and server totals,
+  validators, reference codes, AI JSON
   grounding/schema validation, register/login/cookies, CSRF origin guard, refresh rotation/reuse
   detection, logout, password-change session invalidation, email OTP login/sign-up/attempt limits/resend
   cooldown, production OTP delivery gating and demo-account restriction, Google account creation/linking,
@@ -381,6 +394,7 @@ Full runbook, environment tables and troubleshooting: [docs/DEPLOYMENT.md](docs/
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architecture decision records (ADR-001..015) |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Delivered phases and post-MVP roadmap |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Local, Docker and Render/Netlify/Vercel deployment runbook |
+| [docs/SCALING.md](docs/SCALING.md) | Horizontal scaling, Redis rate limits, bidding engine, PWA/mobile optimisation and AI-agent security model |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup, conventions, PR checklist |
 
 ## Known limitations (MVP)
@@ -394,7 +408,11 @@ Full runbook, environment tables and troubleshooting: [docs/DEPLOYMENT.md](docs/
 - SMS OTP, passkeys and organisation SSO are not implemented.
 - Single organisation per buyer account and single vendor admin role; no multi-org switching.
 - Manual payment recording/confirmation; payment-gateway webhook table exists but no PSP integration.
-- In-process rate limiting (single instance); Redis hook documented for horizontal scaling.
+- Rate limiting is in-process by default; set `REDIS_URL` for shared limits across multiple API replicas.
+  No internet-facing platform is literally “unhackable” — see [docs/SCALING.md](docs/SCALING.md) for the
+  implemented defense-in-depth and the operational hardening checklist.
+- Live WebSocket/SSE reverse auctions and push notifications are roadmap items; current bidding is
+  structured 1-to-1 quotation + negotiation with deterministic bid insights.
 - Upload malware screening covers the EICAR signature only — add ClamAV/cloud scanning for untrusted
   public traffic.
 - Contracts are in-app acknowledgements with a legal disclaimer, not a substitute for legal review or

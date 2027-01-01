@@ -5,7 +5,7 @@ import { Providers } from "./providers";
 
 export const dynamic = "force-dynamic";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://onvora-web.onrender.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -16,6 +16,9 @@ export const metadata: Metadata = {
   description:
     "ONVORA is an AI-assisted B2B procurement marketplace for Indian businesses. Post requirements, discover verified vendors, compare quotations, negotiate, award and track orders in one transparent workspace.",
   applicationName: "ONVORA",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "ONVORA", statusBarStyle: "default" },
+  formatDetection: { telephone: false, email: false, address: false },
   keywords: ["B2B procurement", "RFQ", "RFP", "vendor marketplace", "India sourcing", "quotation comparison", "ONVORA"],
   openGraph: {
     title: "ONVORA — Connect. Procure. Grow.",

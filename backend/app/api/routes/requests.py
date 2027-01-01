@@ -40,6 +40,7 @@ from app.schemas.procurement import (
 )
 from app.services import ai as ai_service
 from app.services import awards as award_service
+from app.services import bidding as bidding_service
 from app.services import requests as request_service
 from app.services.access import get_owned_request_else_404, require_org
 from app.services.audit import log_audit
@@ -465,6 +466,14 @@ def list_request_quotes(request_id: uuid.UUID, auth: CurrentAuth, db: DbSession)
         "request_status": req.status.value,
         "can_award": req.status.value in {"open", "under_review", "expired"},
     }
+
+
+@router.get("/{request_id}/bid-insights")
+def get_bid_insights(request_id: uuid.UUID, auth: CurrentAuth, db: DbSession) -> dict[str, Any]:
+    """Deterministic negotiation intelligence built only from bids on this request."""
+    org, _member = require_org(db, auth, "quotation.compare")
+    req = get_owned_request_else_404(db, org.id, request_id)
+    return bidding_service.build_bid_insights(db, req)
 
 
 @router.get("/{request_id}/comparison")

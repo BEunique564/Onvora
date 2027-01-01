@@ -286,9 +286,13 @@ Provider modes (`AI_PROVIDER`):
   (`/vendor/orders`, `/vendor/quotes/{id}` etc., handled by redirect pages) and optional email
   delivery through Resend (`EMAIL_BACKEND=resend`) or SMTP (`EMAIL_BACKEND=smtp`); `noop` is the default
   and is also used for email OTP challenges in local development (code returned as `demo_code`).
-- **Rate limiting**: in-process sliding window per IP/subject on login (IP + email), registration,
-  password change, AI extraction/drafting. Disabled in tests. For horizontal scaling, swap the store
-  for Redis behind the same `check(key, limit, window_seconds)` interface.
+- **Rate limiting**: sliding window per IP/subject on login (IP + email), registration, password
+  change, OTP, Google and AI extraction/drafting. Uses an atomic Redis Lua script when `REDIS_URL` is
+  set (shared across replicas, with hashed keys) and falls back to the bounded in-process store when
+  Redis is unavailable. JSON bodies are capped at `MAX_JSON_BODY_BYTES`.
+- **Bidding intelligence** (`app/services/bidding.py`): `GET /requests/{id}/bid-insights` derives
+  target reference, negotiation room and signals solely from quotations on that request and the
+  buyer's own budget — deterministic, tenant-scoped and never LLM-generated.
 - **Uploads** (`app/services/files.py`): PDF/JPG/JPEG/PNG/DOCX/XLSX up to `MAX_UPLOAD_BYTES` (10 MB),
   extension/Content-Type/MIME magic validation, ZIP-structure check for OOXML, filename sanitisation,
   EICAR malware-signature screening, SHA-256 storage, private bytes in `document_blobs`. Admins and

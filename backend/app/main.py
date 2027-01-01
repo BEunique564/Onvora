@@ -138,6 +138,25 @@ def create_app() -> FastAPI:
         request.state.request_id = rid
         started = time.perf_counter()
         is_api = request.url.path.startswith("/api")
+        # Reject oversized bodies before they are buffered/parsed. Multipart uploads are
+        # bounded by MAX_UPLOAD_BYTES plus a small multipart framing allowance.
+        if request.method in {"POST", "PUT", "PATCH"}:
+            content_type = request.headers.get("content-type", "").lower()
+            raw_length = request.headers.get("content-length")
+            if raw_length and raw_length.isdigit():
+                body_size = int(raw_length)
+                if "multipart/form-data" in content_type:
+                    body_limit = settings.max_upload_bytes + 2 * 1024 * 1024
+                else:
+                    body_limit = settings.max_json_body_bytes
+                if body_size > body_limit:
+                    return _error_response(
+                        request,
+                        413,
+                        "PAYLOAD_TOO_LARGE",
+                        "Request body is too large.",
+                        headers={"Connection": "close"},
+                    )
         response = await call_next(request)
         response.headers["X-Request-ID"] = rid
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -177,7 +196,8 @@ def create_app() -> FastAPI:
     async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
         headers: dict[str, str] = {}
         if exc.status_code == 429:
-            headers["Retry-After"] = "60"
+            retry_after = exc.details.get("retry_after_seconds", 60) if isinstance(exc.details, dict) else 60
+            headers["Retry-After"] = str(max(1, int(retry_after)))
         elif exc.status_code == 401:
             # Never let browsers cache an auth failure.
             headers["Cache-Control"] = "no-store"

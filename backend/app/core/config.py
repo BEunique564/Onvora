@@ -43,8 +43,15 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
-    # --- Rate limiting -----------------------------------------------------------
+    # --- Rate limiting / scaling -------------------------------------------------
     rate_limit_enabled: bool = True
+    # Optional Redis-compatible URL (Render Key Value, Upstash, ElastiCache...).
+    # When set, sliding-window rate limits are enforced atomically in Redis so
+    # every API replica shares the same counters. Falls back to in-process memory
+    # automatically if Redis is missing or unreachable.
+    redis_url: str | None = None
+    # Guard against oversized JSON request bodies (multipart uploads use MAX_UPLOAD_BYTES).
+    max_json_body_bytes: int = 1024 * 1024
 
     # --- AI provider (optional; deterministic fallback always available) ---------
     ai_provider: Literal["rules", "openai", "openai_compatible"] = "rules"

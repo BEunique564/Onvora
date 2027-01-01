@@ -190,6 +190,7 @@ Registration/login response shape (abridged):
 | DELETE | `/requests/{request_id}/attachments/{document_id}` | buyer member | Remove attachment |
 | GET | `/requests/{request_id}/matches` | buyer member | Ranked vendor matches with explainable factor breakdown |
 | GET | `/requests/{request_id}/quotes` | buyer member | Quotes received for this request |
+| GET | `/requests/{request_id}/bid-insights` | buyer member | Deterministic bidding intelligence from received bids only: lowest/highest/average, spread, negotiation room, budget and deadline signals, recommended next action (not a market estimate) |
 | GET | `/requests/{request_id}/comparison` | buyer member | Side-by-side comparison + deterministic AI analysis |
 | GET | `/requests/{request_id}/quotes/{quotation_id}/versions` | buyer member | Immutable version history |
 | POST | `/requests/{request_id}/award` | org_admin | Award a quotation: creates PO, contract v1 + default milestone atomically |
@@ -385,7 +386,10 @@ authoritative example of valid payloads.
 | AI requirement extract | user | 20 / 5 min |
 | AI negotiation draft | user | 30 / 5 min |
 
-Limits return `429 RATE_LIMITED` with `Retry-After: 60` and `details.retry_after_seconds`. OTP-specific
+Limits return `429 RATE_LIMITED` with `Retry-After` set to the remaining window and
+`details.retry_after_seconds` (when `REDIS_URL` is configured, limits are shared atomically across API
+replicas; otherwise the in-process fallback is used). JSON request bodies larger than
+`MAX_JSON_BODY_BYTES` (default 1 MB) are rejected before parsing with `413 PAYLOAD_TOO_LARGE`. OTP-specific
 codes include `ACCOUNT_NOT_FOUND` (404, login for an unknown email), `EMAIL_TAKEN` (409, signup for an
 existing email), `OTP_RESEND_COOLDOWN` (429), `OTP_INVALID` (401), `OTP_EXPIRED` (401),
 `OTP_ATTEMPTS_EXCEEDED` (429), `OTP_NOT_FOUND` (401), `EMAIL_NOT_CONFIGURED` (503), and Google codes

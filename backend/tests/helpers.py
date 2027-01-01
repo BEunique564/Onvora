@@ -111,7 +111,14 @@ def add_catalogue_item(client: TestClient, category_id: str, *, name: str = "Tes
     return response.json()
 
 
-def request_payload(category_id: str, *, deadline_days: int = 7, visibility: str = "public") -> dict[str, Any]:
+def request_payload(
+    category_id: str,
+    *,
+    deadline_days: int = 7,
+    visibility: str = "public",
+    budget_min: str = "90000.00",
+    budget_max: str = "120000.00",
+) -> dict[str, Any]:
     return {
         "title": "Ergonomic office chairs (Test)",
         "request_type": "rfq",
@@ -124,8 +131,8 @@ def request_payload(category_id: str, *, deadline_days: int = 7, visibility: str
             {"name": "Back material", "value": "mesh", "is_required": True},
             {"name": "Lumbar support", "value": "adjustable", "is_required": True},
         ],
-        "budget_min": "90000.00",
-        "budget_max": "120000.00",
+        "budget_min": budget_min,
+        "budget_max": budget_max,
         "budget_visibility": "range",
         "delivery_location_city": "Mumbai",
         "delivery_location_state": "Maharashtra",

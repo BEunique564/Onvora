@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Download,
   FileText,
+  Lightbulb,
   MapPin,
   Pencil,
   RefreshCw,
@@ -49,6 +50,7 @@ import {
 import { api, ApiError, downloadDocument, errorMessage } from "@/lib/api";
 import { cn, deadlineLabel, formatDate, inr, num, timeAgo } from "@/lib/format";
 import type {
+  BidInsightsResponse,
   ComparisonEntry,
   ComparisonResponse,
   Invitation,
@@ -119,11 +121,17 @@ function RequirementDetailView() {
     queryFn: () => api<ComparisonResponse>(`/requests/${id}/comparison`),
     enabled: Boolean(id) && tab === "quotes" && Boolean(detail) && (detail?.quotes.length ?? 0) > 0,
   });
+  const insightsQuery = useQuery({
+    queryKey: ["request", id, "bid-insights"],
+    queryFn: () => api<BidInsightsResponse>(`/requests/${id}/bid-insights`),
+    enabled: Boolean(id) && tab === "quotes" && Boolean(detail) && (detail?.quotes.length ?? 0) > 0,
+  });
 
   function invalidate() {
     queryClient.invalidateQueries({ queryKey: ["request", id] });
     queryClient.invalidateQueries({ queryKey: ["request", id, "quotes"] });
     queryClient.invalidateQueries({ queryKey: ["request", id, "comparison"] });
+    queryClient.invalidateQueries({ queryKey: ["request", id, "bid-insights"] });
     queryClient.invalidateQueries({ queryKey: ["requests"] });
     queryClient.invalidateQueries({ queryKey: ["dashboard", "buyer"] });
   }
@@ -881,6 +889,79 @@ function RequirementDetailView() {
                     </p>
                   </Alert>
                 </>
+              ) : null}
+
+              {/* Bid intelligence: deterministic, derived only from bids on this request */}
+              {insightsQuery.data ? (
+                <SectionCard
+                  title="Bid & negotiation intelligence"
+                  description="Recommendation-engine style guidance built only from bids received on this request — never a market estimate."
+                  action={<Badge tone="aqua"><Lightbulb className="h-3 w-3" /> Data-backed</Badge>}
+                >
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl border border-brand-400/30 bg-brand-500/[0.06] p-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-brand-600">Target reference</p>
+                      <p className="mt-1.5 font-display text-2xl font-bold text-mist-50">
+                        {insightsQuery.data.target_total !== null ? inr(insightsQuery.data.target_total) : "—"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-mist-400">Lowest active bid received</p>
+                    </div>
+                    <div className="rounded-xl border border-aqua-400/30 bg-aqua-400/[0.07] p-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-aqua-300">Negotiation room</p>
+                      <p className="mt-1.5 font-display text-2xl font-bold text-mist-50">
+                        {insightsQuery.data.negotiation_room !== null ? inr(insightsQuery.data.negotiation_room) : "—"}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-mist-400">Average bid minus lowest bid</p>
+                    </div>
+                    <div className="rounded-xl border border-line bg-night-800 p-4">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-mist-500">Bidding activity</p>
+                      <p className="mt-1.5 font-display text-2xl font-bold text-mist-50">
+                        {insightsQuery.data.active_count} <span className="text-sm font-semibold text-mist-400">active bid{insightsQuery.data.active_count === 1 ? "" : "s"}</span>
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-mist-400">
+                        {insightsQuery.data.messages_count} message{insightsQuery.data.messages_count === 1 ? "" : "s"} · {insightsQuery.data.open_counter_offers} open counter-offer{insightsQuery.data.open_counter_offers === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex flex-col gap-3 rounded-xl border border-line bg-night-800 p-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/12 text-brand-600"><Sparkles className="h-4 w-4" /></span>
+                      <div>
+                        <p className="text-sm font-semibold text-mist-50">{insightsQuery.data.recommended_action.label}</p>
+                        <p className="mt-1 text-xs leading-relaxed text-mist-400">{insightsQuery.data.recommended_action.description}</p>
+                      </div>
+                    </div>
+                    {insightsQuery.data.active_count > 1 ? (
+                      <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setTab("matches")}>
+                        <Users className="h-3.5 w-3.5" /> Invite more suppliers
+                      </Button>
+                    ) : (
+                      <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setTab("matches")}>
+                        <Users className="h-3.5 w-3.5" /> View matches
+                      </Button>
+                    )}
+                  </div>
+
+                  {insightsQuery.data.signals.length > 0 ? (
+                    <ul className="mt-4 space-y-2">
+                      {insightsQuery.data.signals.map((signal) => (
+                        <li key={signal.code} className="flex items-start gap-2.5 rounded-xl border border-line bg-white px-3.5 py-2.5">
+                          {signal.severity === "high" || signal.severity === "medium" ? (
+                            <AlertTriangle className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", signal.severity === "high" ? "text-rose-300" : "text-amber-300")} />
+                          ) : (
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-mist-50">{signal.title}</p>
+                            <p className="mt-0.5 text-[11px] leading-relaxed text-mist-400">{signal.message}</p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <p className="mt-3 text-[11px] leading-relaxed text-mist-500">{insightsQuery.data.disclaimer}</p>
+                </SectionCard>
               ) : null}
 
               {/* Quote cards */}

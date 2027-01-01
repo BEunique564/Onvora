@@ -55,10 +55,13 @@ access, admin-only endpoints and role escalation attempts.
 
 ## 3. Data protection
 
-- **Transport:** HTTPS is terminated at the hosting platform (Render/Netlify/Vercel). Production sets
-  `COOKIE_SECURE=true`; API middleware adds HSTS in production and `Cache-Control: no-store` on API
-  responses. Next.js adds `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy` and
-  `Permissions-Policy`.
+- **Transport & browser hardening:** HTTPS is terminated at the hosting platform (Render/Netlify/Vercel).
+  Production sets `COOKIE_SECURE=true`; API middleware adds HSTS in production and `Cache-Control:
+  no-store` on API responses. Next.js sends a strict `Content-Security-Policy` (self + Google Identity
+  Services + Google Fonts only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy`, `Permissions-Policy`, HSTS, COOP `same-origin-allow-popups` (Google popup sign-in)
+  and CORP. JSON bodies over `MAX_JSON_BODY_BYTES` are rejected with `413`; uploads remain bounded by
+  `MAX_UPLOAD_BYTES`.
 - **Sensitive columns:** PAN is encrypted at rest with Fernet (`ENCRYPTION_KEY`, derived from
   `SECRET_KEY` when unset). Verification documents record only masked numbers.
 - **Private files:** uploads are stored as `BYTEA` in `document_blobs`; there are no public buckets or
@@ -128,7 +131,9 @@ access, admin-only endpoints and role escalation attempts.
 
 ## 8. Known limitations (MVP)
 
-- Rate limiting is in-process (per instance). Horizontal scaling needs Redis or an edge limiter.
+- Rate limiting uses the in-process store by default; set `REDIS_URL` for shared atomic limits across
+  replicas (automatic fallback if Redis is unreachable). Add an edge WAF/bot-management layer for
+  hostile internet-scale traffic.
 - Transactional email is optional; in-app notifications are always recorded. Email OTP requires an email provider (`resend` or `smtp`), except on demo deployments where `OTP_DEMO_MODE=true` returns codes only for `@demo.onvora.app` accounts.
 - Google sign-in requires a Google Cloud OAuth client ID supplied via `GOOGLE_CLIENT_ID`; without it the API returns `503 GOOGLE_NOT_CONFIGURED` and the UI directs users to OTP or password sign-in.
 - Payment gateway webhooks are modelled (`payment_provider_events`) but payments are recorded manually

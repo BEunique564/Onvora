@@ -75,9 +75,13 @@ current `main` branch: **all MVP phases listed below are implemented and tested*
 
 ## Phase 6 — Quality, security, delivery ✅
 
-- [x] Backend test suite: 39 tests covering units, auth/security, email OTP, Google ID-token linking,
-      CSRF, refresh reuse, tenant isolation, deadlines, AI validation/fallback, uploads, admin access,
-      audit tamper detection and the complete buyer→vendor→payment→review lifecycle
+- [x] Backend test suite: 43 tests covering units, bidding intelligence, body limits, rate limiter,
+      auth/security, email OTP, Google ID-token linking, CSRF, refresh reuse, tenant isolation,
+      deadlines, AI validation/fallback, uploads, admin access, audit tamper detection and the complete
+      buyer→vendor→payment→review lifecycle
+- [x] Scale & hardening: Redis-backed atomic rate limiter (optional, auto-fallback), stateless API,
+      JSON body limits, strict CSP/COOP/CORP/HSTS, PWA manifest, robots/sitemap, hot-path indexes and
+      [docs/SCALING.md](SCALING.md)
 - [x] Email OTP sign-in/sign-up (hashed single-use codes, expiry, attempt limit, resend cooldown) and
       Google Identity Services sign-in with server-side token verification
 - [x] Marketplace landing page with live stats, category tiles, supplier cards, verified-supplier strip and
@@ -99,9 +103,9 @@ current `main` branch: **all MVP phases listed below are implemented and tested*
 | Payments | Payment gateway integration using `payment_provider_events` webhook ledger |
 | Email | Verified email onboarding, digests, branded email templates |
 | Sign-in | SMS OTP for mobile numbers, passkeys, organisation SSO |
-| Scale | Redis-backed rate limiter, background job queue for deadline expiry and notifications |
+| Scale | Background job queue for deadline expiry/email, read replicas, object storage, PgBouncer wiring, live reverse-auction WebSockets |
 | Files | Object storage (S3/R2) backend behind the existing `documents` abstraction |
 | Sourcing | Reverse auctions / live bidding events, multi-currency FX, 3-way matching (GRN) |
 | Compliance | E-signature provider integration, GST e-invoice/e-way bill exports |
 | Observability | OpenTelemetry traces, error tracking (Sentry), product analytics |
-| Mobile | Installable PWA with push notifications |
+| Mobile | Installable PWA manifest is live; add push notifications and offline shell |

@@ -601,6 +601,36 @@ export interface ComparisonResponse {
   session_id?: string;
 }
 
+export interface BidInsightSignal {
+  code: string;
+  severity: "low" | "info" | "medium" | "high" | string;
+  title: string;
+  message: string;
+}
+
+export interface BidInsightsResponse {
+  request_id: string;
+  currency: string;
+  quotation_count: number;
+  active_count: number;
+  withdrawn_count: number;
+  lowest_total: number | null;
+  highest_total: number | null;
+  average_total: number | null;
+  spread_amount: number | null;
+  negotiation_room: number | null;
+  target_total: number | null;
+  target_basis: string | null;
+  budget_reference: number | null;
+  lowest_within_budget: boolean | null;
+  messages_count: number;
+  open_counter_offers: number;
+  signals: BidInsightSignal[];
+  recommended_action: { code: string; label: string; description: string };
+  generated_at: string;
+  disclaimer: string;
+}
+
 // ------------------------------------------------------------------ opportunities
 export interface Opportunity extends RequestSummary {
   match: MatchResult | null;

@@ -246,6 +246,8 @@ service, or set `onvora-web`'s `BACKEND_URL` and the API's origins accordingly.
 | `FILE_URL_TTL_SECONDS` / `MAX_UPLOAD_BYTES` | `300` / `10485760` | |
 | `FRONTEND_URL` / `CORS_ORIGINS` | localhost origins | Exact HTTPS origins in production |
 | `RATE_LIMIT_ENABLED` | `true` | Disable only in tests |
+| `REDIS_URL` | empty | Optional Redis-compatible URL; enables shared atomic rate limits across replicas, with automatic in-memory fallback |
+| `MAX_JSON_BODY_BYTES` | `1048576` | Maximum JSON request body size (multipart uploads use `MAX_UPLOAD_BYTES`) |
 | `AI_PROVIDER` | `rules` | `rules`, `openai`, `openai_compatible` |
 | `AI_API_KEY` / `AI_BASE_URL` / `AI_MODEL` | empty / OpenAI defaults | Required for LLM providers |
 | `AI_TIMEOUT_SECONDS` / `AI_MAX_INPUT_CHARS` / `AI_MAX_OUTPUT_TOKENS` | `25` / `6000` / `1800` | |
@@ -294,7 +296,7 @@ service, or set `onvora-web`'s `BACKEND_URL` and the API's origins accordingly.
 ### CI/CD
 
 - `.github/workflows/ci.yml` runs on pushes and pull requests to `main`: backend lint, migration
-  reversibility (`upgrade → check → downgrade base → upgrade`), 39 tests against PostgreSQL 18,
+  reversibility (`upgrade → check → downgrade base → upgrade`), 43 tests against PostgreSQL 18,
   frontend lint/typecheck/build, and Docker image builds.
 - Render serves both services from `main`; deploy updates with **Manual Deploy → Deploy latest commit**
   (or enable auto-deploy on each service).
