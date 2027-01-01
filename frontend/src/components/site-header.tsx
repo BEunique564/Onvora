@@ -45,7 +45,7 @@ function HeaderSearch({ className = "" }: { className?: string }) {
         <input
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          placeholder="Search products or suppliers"
+          placeholder="Search suppliers"
           aria-label="Search ONVORA"
           className="h-10 w-full bg-transparent pl-9 pr-3 text-sm text-mist-50 placeholder:text-mist-500 focus:outline-none"
         />
