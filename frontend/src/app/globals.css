@@ -5,58 +5,108 @@
   --font-sora: "Sora", "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
+/*
+ * ONVORA "Bharat Market" design system.
+ * An original, trust-first Indian B2B marketplace theme: warm white surfaces,
+ * deep navy ink, marigold primary actions and teal trust accents.
+ * No third-party brand assets, logos or copyrighted artwork are used.
+ * Existing components reference semantic tokens (night / mist / brand / aqua),
+ * so remapping them here re-skins the whole product consistently.
+ */
 @theme {
-  --color-night-950: #040915;
-  --color-night-900: #060d1e;
-  --color-night-850: #081329;
-  --color-night-800: #0b1a36;
-  --color-night-700: #10264c;
-  --color-night-600: #183566;
-  --color-night-500: #24498a;
-  --color-brand-600: #1d5fd9;
-  --color-brand-500: #2f7cff;
-  --color-brand-400: #5aa7ff;
-  --color-brand-300: #8cc4ff;
-  --color-aqua-400: #38d6ff;
-  --color-aqua-300: #7ae4ff;
-  --color-mist-50: #f6f9ff;
-  --color-mist-100: #e9f0ff;
-  --color-mist-200: #d2def7;
-  --color-mist-300: #adc0e4;
-  --color-mist-400: #8197bf;
-  --color-mist-500: #5f7499;
-  --color-line: rgba(140, 180, 255, 0.14);
-  --color-line-strong: rgba(140, 180, 255, 0.28);
+  /* Surfaces */
+  --color-night-950: #f4f6fa;
+  --color-night-900: #ffffff;
+  --color-night-850: #ffffff;
+  --color-night-800: #f8f9fc;
+  --color-night-700: #eef1f6;
+  --color-night-600: #e3e8f0;
+  --color-night-500: #d2dae6;
+
+  /* Ink */
+  --color-mist-50: #0a1730;
+  --color-mist-100: #111e36;
+  --color-mist-200: #1f3150;
+  --color-mist-300: #364866;
+  --color-mist-400: #586b88;
+  --color-mist-500: #75849c;
+
+  /* Remap Tailwind's `white` utility to ink so legacy `text-white` stays readable on light surfaces. */
+  --color-white: #0d1b34;
+
+  /* Marigold / saffron primary (50 stays a tint background; 100-300 are dark text shades) */
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #9a3412;
+  --color-brand-200: #9a3412;
+  --color-brand-300: #b45309;
+  --color-brand-400: #f97316;
+  --color-brand-500: #ea580c;
+  --color-brand-600: #c2410c;
+  --color-brand-700: #9a3412;
+
+  /* Teal trust accent */
+  --color-aqua-100: #ccfbf1;
+  --color-aqua-200: #0f766e;
+  --color-aqua-300: #0f766e;
+  --color-aqua-400: #0d9488;
+
+  /* Status colours: light 50-300 text tones from the legacy dark UI are remapped to
+     legible dark-on-light shades; 400/500 remain saturated for tints and rings. */
+  --color-emerald-50: #065f46;
+  --color-emerald-100: #065f46;
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #10b981;
+  --color-amber-50: #78350f;
+  --color-amber-100: #92400e;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-amber-400: #f59e0b;
+  --color-rose-50: #9f1239;
+  --color-rose-100: #9f1239;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-rose-400: #f43f5e;
+  --color-violet-100: #5b21b6;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-violet-400: #8b5cf6;
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-sky-400: #0ea5e9;
+
+  --color-line: rgba(15, 30, 60, 0.1);
+  --color-line-strong: rgba(15, 30, 60, 0.2);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
   body {
     @apply bg-night-950 font-sans text-mist-100 antialiased;
     background-image:
-      radial-gradient(1100px 600px at 85% -10%, rgba(47, 124, 255, 0.16), transparent 60%),
-      radial-gradient(900px 520px at -5% 15%, rgba(56, 214, 255, 0.08), transparent 55%);
+      radial-gradient(1100px 560px at 88% -12%, rgba(234, 88, 12, 0.09), transparent 60%),
+      radial-gradient(900px 500px at -8% 12%, rgba(13, 148, 136, 0.08), transparent 55%);
     background-attachment: fixed;
   }
   ::selection {
-    background: rgba(47, 124, 255, 0.45);
-    color: #fff;
+    background: rgba(234, 88, 12, 0.22);
+    color: #0a1730;
   }
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(140, 180, 255, 0.22) transparent;
+    scrollbar-color: rgba(15, 30, 60, 0.22) transparent;
   }
   *::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   *::-webkit-scrollbar-thumb {
-    background: rgba(140, 180, 255, 0.22);
+    background: rgba(15, 30, 60, 0.22);
     border-radius: 999px;
   }
   button,
@@ -71,30 +121,43 @@
   }
 
   .card {
-    @apply rounded-2xl border border-line bg-night-850/85 shadow-[0_20px_60px_-32px_rgba(0,0,0,0.9)] backdrop-blur-sm;
+    @apply rounded-2xl border border-line bg-night-900/95 shadow-[0_8px_28px_-18px_rgba(13,27,52,0.22)];
   }
 
   .card-hover {
-    @apply transition-all duration-200 hover:border-line-strong hover:bg-night-800/80 hover:shadow-[0_24px_70px_-30px_rgba(47,124,255,0.45)];
+    @apply transition-all duration-200 hover:border-line-strong hover:bg-night-900 hover:shadow-[0_18px_42px_-22px_rgba(194,65,12,0.32)];
   }
 
   .btn {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 focus-visible:ring-offset-2 focus-visible:ring-offset-night-950 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply bg-gradient-to-r from-brand-600 via-brand-500 to-aqua-400 text-white shadow-[0_12px_34px_-12px_rgba(47,124,255,0.9)] hover:brightness-110 active:scale-[0.99];
+    color: #fff;
+    background-image: linear-gradient(135deg, #c2410c 0%, #ea580c 55%, #f59e0b 100%);
+    box-shadow: 0 10px 24px -12px rgba(234, 88, 12, 0.75);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .btn-primary:active {
+    transform: scale(0.99);
   }
   .btn-secondary {
-    @apply border border-line bg-white/[0.06] text-mist-100 hover:border-line-strong hover:bg-white/[0.1];
+    @apply border border-line-strong text-mist-100 hover:border-brand-400/60 hover:bg-brand-50;
+    background-color: #ffffff;
   }
   .btn-outline {
-    @apply border border-brand-400/50 bg-brand-500/5 text-brand-300 hover:border-brand-400 hover:bg-brand-500/15;
+    @apply border border-brand-400/50 bg-brand-500/[0.06] text-brand-600 hover:border-brand-500 hover:bg-brand-500/10;
   }
   .btn-ghost {
-    @apply text-mist-300 hover:bg-white/[0.06] hover:text-white;
+    @apply text-mist-300 hover:bg-brand-500/[0.07] hover:text-mist-50;
   }
   .btn-danger {
-    @apply bg-rose-500/90 text-white hover:bg-rose-500 active:scale-[0.99];
+    color: #fff;
+    background-color: #dc2626;
+  }
+  .btn-danger:hover {
+    background-color: #b91c1c;
   }
   .btn-sm {
     @apply px-3 py-1.5 text-xs;
@@ -107,20 +170,21 @@
   }
 
   .input {
-    @apply w-full rounded-xl border border-line bg-night-900/80 px-3.5 py-2.5 text-sm text-mist-50 placeholder:text-mist-500 transition focus:border-brand-400/70 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply w-full rounded-xl border border-line-strong px-3.5 py-2.5 text-sm text-mist-50 placeholder:text-mist-500 transition focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:bg-night-800 disabled:opacity-70;
+    background-color: #ffffff;
   }
   .input-error {
-    @apply border-rose-400/70 focus:border-rose-400 focus:ring-rose-500/20;
+    @apply border-rose-400 focus:border-rose-400 focus:ring-rose-500/20;
   }
   select.input {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238197bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23586b88' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.9rem center;
     background-size: 12px 12px;
   }
   select.input option {
-    background-color: #081329;
-    color: #e9f0ff;
+    background-color: #ffffff;
+    color: #0a1730;
   }
   .label {
     @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-mist-400;
@@ -136,28 +200,28 @@
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none;
   }
   .eyebrow {
-    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-aqua-300;
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-600;
   }
   .muted {
     @apply text-sm text-mist-400;
   }
   .link {
-    @apply font-medium text-brand-300 transition hover:text-aqua-300;
+    @apply font-medium text-brand-600 transition hover:text-aqua-300;
   }
 
   .surface-inset {
-    @apply rounded-xl border border-line bg-night-900/60;
+    @apply rounded-xl border border-line bg-night-800;
   }
 
   .skeleton {
-    @apply animate-pulse rounded-lg bg-white/[0.07];
+    @apply animate-pulse rounded-lg bg-mist-50/[0.08];
   }
 
   .nav-item {
-    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-mist-300 transition hover:bg-white/[0.06] hover:text-white;
+    @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-mist-300 transition hover:bg-brand-500/[0.06] hover:text-mist-50;
   }
   .nav-item-active {
-    @apply bg-gradient-to-r from-brand-500/25 to-aqua-400/10 text-white shadow-[inset_0_0_0_1px_rgba(90,167,255,0.25)];
+    @apply bg-gradient-to-r from-brand-500/15 to-aqua-400/10 font-semibold text-mist-50 shadow-[inset_0_0_0_1px_rgba(234,88,12,0.2)];
   }
 
   .table-head {
@@ -165,25 +229,71 @@
   }
 
   .page-title {
-    @apply font-display text-2xl font-bold tracking-tight text-white sm:text-3xl;
+    @apply font-display text-2xl font-bold tracking-tight text-mist-50 sm:text-3xl;
   }
   .section-title {
-    @apply font-display text-lg font-semibold tracking-tight text-white;
+    @apply font-display text-lg font-semibold tracking-tight text-mist-50;
   }
   .hero-glass {
     background:
-      radial-gradient(120% 140% at 100% 0%, rgba(56, 214, 255, 0.28), transparent 45%),
-      radial-gradient(90% 120% at 0% 100%, rgba(47, 124, 255, 0.32), transparent 55%),
-      linear-gradient(135deg, #0b1f46 0%, #0a1730 55%, #081329 100%);
-    border: 1px solid rgba(140, 180, 255, 0.18);
+      radial-gradient(90% 120% at 100% 0%, rgba(13, 148, 136, 0.16), transparent 48%),
+      radial-gradient(90% 120% at 0% 100%, rgba(234, 88, 12, 0.16), transparent 55%),
+      linear-gradient(140deg, #ffffff 0%, #fff7ed 52%, #effcf9 100%);
+    border-right: 1px solid var(--color-line);
   }
   .grid-noise {
     background-image:
-      linear-gradient(rgba(140, 180, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(140, 180, 255, 0.05) 1px, transparent 1px);
+      linear-gradient(rgba(13, 27, 52, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(13, 27, 52, 0.05) 1px, transparent 1px);
     background-size: 44px 44px;
     mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
   }
+
+  /* Marketplace-specific utilities */
+  .market-band {
+    background:
+      radial-gradient(760px 320px at 88% 0%, rgba(234, 88, 12, 0.14), transparent 62%),
+      radial-gradient(620px 300px at 4% 100%, rgba(13, 148, 136, 0.12), transparent 58%),
+      linear-gradient(180deg, #ffffff 0%, #fffaf5 100%);
+  }
+  .trust-tile {
+    @apply flex items-start gap-3 rounded-2xl border border-line p-4 shadow-[0_6px_22px_-18px_rgba(13,27,52,0.28)];
+    background-color: #ffffff;
+  }
+  .category-tile {
+    @apply flex flex-col items-center gap-2.5 rounded-2xl border border-line px-3 py-4 text-center transition hover:-translate-y-0.5 hover:border-brand-400/60 hover:shadow-[0_16px_34px_-22px_rgba(194,65,12,0.4)];
+    background-color: #ffffff;
+  }
+  .marquee-track {
+    animation: onvora-marquee 28s linear infinite;
+  }
+}
+
+/* Dark feature bands opt into true white text. */
+.on-dark .text-white,
+.on-dark [class*="text-white/"] {
+  color: #ffffff;
+}
+.on-dark [class*="text-white/"] {
+  color: rgba(255, 255, 255, 0.86);
+}
+.on-dark [class*="hover:text-white"]:hover {
+  color: #ffffff;
+}
+
+/* `--color-white` is remapped to ink for readable legacy `text-white`; restore true white
+   for the utility classes that paint solid light surfaces. */
+.bg-white {
+  background-color: #ffffff;
+}
+.bg-white\/70 {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+.bg-white\/85 {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+.bg-white\/95 {
+  background-color: rgba(255, 255, 255, 0.95);
 }
 
 @keyframes onvora-fade-up {
@@ -212,4 +322,21 @@
 }
 .animate-slide-in {
   animation: onvora-slide-in 0.28s ease-out both;
+}
+
+@keyframes onvora-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .animate-fade-up,
+  .animate-slide-in {
+    animation: none !important;
+  }
 }

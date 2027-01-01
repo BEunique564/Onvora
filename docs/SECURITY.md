@@ -9,6 +9,8 @@ known limitations of the MVP.
 | Control | Implementation |
 | --- | --- |
 | Password storage | Argon2id hashes (`argon2-cffi`, time_cost=2, memory_cost=64 MiB, parallelism=2). Rehash on next login when parameters change |
+| Email OTP | 6-digit CSPRNG code, stored only as a SHA-256 HMAC keyed with `SECRET_KEY`, 10-minute TTL, 5 attempts, single-use, 30-second resend cooldown, per-IP and per-email rate limits. Only the newest challenge per email is valid. OTP/Google-only accounts receive a random, never-disclosed password hash |
+| Google sign-in | Google Identity Services ID token verified server-side against Google's tokeninfo endpoint: `aud` must equal `GOOGLE_CLIENT_ID`, `iss` must be Google, `email_verified` must be true and `exp` must be in the future. Identity is linked by Google `sub` in `oauth_accounts`; an existing unlinked account is matched only by verified email |
 | Password policy | Minimum 10 characters with upper, lower and digit; validated server-side and mirrored in the UI |
 | Access token | HS256 JWT, 30-minute TTL, `iss=onvora`, `typ=access`, `sub` user id, `ver` token version, `jti`. Secret from `SECRET_KEY` |
 | Refresh token | Opaque 48-byte random token, stored only as SHA-256 hash, 14-day TTL, rotated on every refresh |
@@ -53,7 +55,7 @@ access, admin-only endpoints and role escalation attempts.
 
 ## 3. Data protection
 
-- **Transport:** HTTPS is terminated at the hosting platform (Netlify/Render/Vercel). Production sets
+- **Transport:** HTTPS is terminated at the hosting platform (Render/Netlify/Vercel). Production sets
   `COOKIE_SECURE=true`; API middleware adds HSTS in production and `Cache-Control: no-store` on API
   responses. Next.js adds `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy` and
   `Permissions-Policy`.
@@ -119,14 +121,16 @@ access, admin-only endpoints and role escalation attempts.
 - [ ] `DATABASE_URL` uses TLS (`sslmode=require`, default for Render/Neon)
 - [ ] `FRONTEND_URL` and `CORS_ORIGINS` contain only the real HTTPS frontend origin(s)
 - [ ] Database backups / recovery enabled on the hosting plan
-- [ ] SMTP credentials configured if real email notifications are desired (`EMAIL_BACKEND=smtp`)
-- [ ] Demo seed NOT run on production data; if used for a public demo, keep records labelled `[DEMO DATA]`
+- [ ] Email delivery configured for real OTP login (`EMAIL_BACKEND=resend` or `smtp` + sender/keys) and `OTP_DEMO_MODE=false`
+- [ ] `GOOGLE_CLIENT_ID` set and `https://<web-origin>` listed under Authorized JavaScript origins
+- [ ] Demo seed NOT run on production data; if used for a public demo, keep records labelled `[DEMO DATA]` and restrict `OTP_DEMO_MODE` to the demo deployment only
 - [ ] Platform build logs and `/api/docs` reviewed before sharing the URL publicly
 
 ## 8. Known limitations (MVP)
 
 - Rate limiting is in-process (per instance). Horizontal scaling needs Redis or an edge limiter.
-- Email verification and transactional email are optional; in-app notifications are always recorded.
+- Transactional email is optional; in-app notifications are always recorded. Email OTP requires an email provider (`resend` or `smtp`), except on demo deployments where `OTP_DEMO_MODE=true` returns codes only for `@demo.onvora.app` accounts.
+- Google sign-in requires a Google Cloud OAuth client ID supplied via `GOOGLE_CLIENT_ID`; without it the API returns `503 GOOGLE_NOT_CONFIGURED` and the UI directs users to OTP or password sign-in.
 - Payment gateway webhooks are modelled (`payment_provider_events`) but payments are recorded manually
   by the buyer and confirmed by the vendor.
 - Malware screening detects the EICAR test signature only; integrate ClamAV or a cloud scanning service

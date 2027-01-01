@@ -14,8 +14,10 @@ from app.models.award import (
 from app.models.base import Base
 from app.models.comms import AIAgentSession, AuditChainState, AuditLog, IdempotencyKey, Notification
 from app.models.core import (
+    AuthOtpChallenge,
     Category,
     MatchingWeightConfig,
+    OAuthAccount,
     Organisation,
     OrganisationCategory,
     OrganisationInvitation,
@@ -54,6 +56,8 @@ __all__ = [
     "Base",
     "User",
     "RefreshToken",
+    "AuthOtpChallenge",
+    "OAuthAccount",
     "Category",
     "Organisation",
     "OrganisationMember",

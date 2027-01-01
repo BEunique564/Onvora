@@ -88,6 +88,7 @@ interface AuthContextValue {
   logout: () => Promise<void>;
   refreshMe: () => Promise<SessionPayload | null>;
   setSession: (session: SessionPayload | null) => void;
+  establishSession: (session: SessionPayload) => void;
   can: (permission: string) => boolean;
 }
 
@@ -170,14 +171,23 @@ function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear();
   }, [queryClient]);
 
+  const establishSession = useCallback(
+    (data: SessionPayload) => {
+      queryClient.clear();
+      setSession(data);
+      setStatus("authenticated");
+    },
+    [queryClient],
+  );
+
   const can = useCallback(
     (permission: string) => Boolean(session?.user.permissions?.includes(permission)),
     [session],
   );
 
   const value = useMemo<AuthContextValue>(
-    () => ({ session, status, user: session?.user ?? null, login, register, logout, refreshMe, setSession, can }),
-    [session, status, login, register, logout, refreshMe, can],
+    () => ({ session, status, user: session?.user ?? null, login, register, logout, refreshMe, setSession, establishSession, can }),
+    [session, status, login, register, logout, refreshMe, establishSession, can],
   );
 
   return (

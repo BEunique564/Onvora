@@ -78,6 +78,52 @@ class RefreshToken(UUIDPrimaryKey, Base):
     )
 
 
+class AuthOtpChallenge(UUIDPrimaryKey, Base):
+    """Short-lived, single-use email OTP challenge (hashed code, never plaintext)."""
+
+    __tablename__ = "auth_otp_challenges"
+    __table_args__ = (
+        CheckConstraint("purpose IN ('login', 'signup')", name="otp_purpose_valid"),
+        Index("ix_auth_otp_email_created", "email", "created_at"),
+    )
+
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
+    purpose: Mapped[str] = mapped_column(String(16), nullable=False, default="login")
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=5, server_default="5")
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Sign-up payload is stored with the challenge and only applied after a valid code.
+    account_type: Mapped[str | None] = mapped_column(String(16))
+    full_name: Mapped[str | None] = mapped_column(String(120))
+    phone: Mapped[str | None] = mapped_column(String(24))
+    ip_address: Mapped[str | None] = mapped_column(String(64))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+
+
+class OAuthAccount(UUIDPrimaryKey, Base):
+    """Links an external identity provider (Google) to an ONVORA user."""
+
+    __tablename__ = "oauth_accounts"
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_account_id", name="uq_oauth_accounts_provider_sub"),
+        Index("ix_oauth_accounts_user", "user_id"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    provider: Mapped[str] = mapped_column(String(24), nullable=False, default="google")
+    provider_account_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utcnow, server_default=func.now()
+    )
+
+
 class Category(UUIDPrimaryKey, Timestamps, Base):
     __tablename__ = "categories"
 

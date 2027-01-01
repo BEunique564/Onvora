@@ -76,6 +76,63 @@ class LoginIn(BaseModel):
         return value.strip().lower()
 
 
+class OtpRequestIn(BaseModel):
+    email: EmailStr
+    purpose: Literal["login", "signup"] = "login"
+    account_type: Literal["buyer", "vendor"] | None = None
+    full_name: str | None = Field(default=None, max_length=120)
+    phone: str | None = None
+
+    @field_validator("email")
+    @classmethod
+    def _lower_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, value: str | None) -> str | None:
+        return normalize_phone(value) if value else value
+
+    @field_validator("full_name")
+    @classmethod
+    def _name(cls, value: str | None) -> str | None:
+        if value is None:
+            return value
+        cleaned = " ".join(value.split())
+        return cleaned or None
+
+    @model_validator(mode="after")
+    def _signup_fields(self):
+        if self.purpose == "signup":
+            if self.account_type not in {"buyer", "vendor"}:
+                raise ValueError("Choose whether you are buying or selling")
+            if not self.full_name or len(self.full_name) < 2:
+                raise ValueError("Enter your full name")
+            if not self.phone:
+                raise ValueError("Enter a valid mobile number")
+        return self
+
+
+class OtpVerifyIn(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+
+    @field_validator("email")
+    @classmethod
+    def _lower_email(cls, value: str) -> str:
+        return value.strip().lower()
+
+    @field_validator("code")
+    @classmethod
+    def _strip_code(cls, value: str) -> str:
+        return value.strip()
+
+
+class GoogleAuthIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=8192)
+    account_type: Literal["buyer", "vendor"] = "buyer"
+
+
 class RefreshIn(BaseModel):
     refresh_token: str | None = None
 

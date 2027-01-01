@@ -35,7 +35,14 @@ type ApiOptions = Omit<RequestInit, "body"> & {
   skipRefresh?: boolean;
 };
 
-const NO_REFRESH_PATHS = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+const NO_REFRESH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh",
+  "/auth/logout",
+  "/auth/otp",
+  "/auth/google",
+];
 
 let refreshPromise: Promise<boolean> | null = null;
 

@@ -36,7 +36,7 @@ ONVORA is a two-application monorepo:
 └──────────────┬───────────────────────────┬────────────────────────────┬──────────────────────┘
                │                           │                            │
                ▼                           ▼                            ▼
-     PostgreSQL 16+ (43 tables)     Private document blobs        Optional AI provider
+     PostgreSQL 16+ (45 tables)     Private document blobs        Optional AI provider
      Money NUMERIC(14,2), JSONB,    (in DB, signed URL,           OpenAI-compatible chat
      UUID PKs, CHECK constraints,   HMAC + expiry + nonce)        completions; deterministic
      tamper-evident audit chain                                    rules engine fallback
@@ -96,6 +96,10 @@ transaction, and commits once.
    whether authentication came from a cookie.
 4. For cookie-authenticated non-GET requests, `verify_csrf_origin` requires `Origin` (or `Referer`)
    to match `CORS_ORIGINS` / `FRONTEND_URL`.
+   Passwordless flows (`app/services/identity.py`) issue the same cookies and session payload:
+   email OTP stores only a keyed hash of a 6-digit single-use code in `auth_otp_challenges` (10 min,
+   5 attempts, resend cooldown), and Google sign-in validates a Google Identity Services ID token
+   (audience, issuer, verified email, expiry) before linking the Google `sub` in `oauth_accounts`.
 5. Dependencies enforce permission bundles and resolve organisation/vendor scope from DB memberships.
 6. Domain services raise typed `AppError`s (`NotFoundError`, `ForbiddenError`, `ConflictError`, …).
 7. Exception handlers render the uniform error envelope with `request_id`; validation errors include
@@ -280,7 +284,8 @@ Provider modes (`AI_PROVIDER`):
   `checked`, `first_invalid_seq` and `head_hash`.
 - **Notifications** (`app/services/notifications.py`): in-app notifications with deep links
   (`/vendor/orders`, `/vendor/quotes/{id}` etc., handled by redirect pages) and optional email
-  delivery through SMTP (`EMAIL_BACKEND=smtp`); `noop` is the default.
+  delivery through Resend (`EMAIL_BACKEND=resend`) or SMTP (`EMAIL_BACKEND=smtp`); `noop` is the default
+  and is also used for email OTP challenges in local development (code returned as `demo_code`).
 - **Rate limiting**: in-process sliding window per IP/subject on login (IP + email), registration,
   password change, AI extraction/drafting. Disabled in tests. For horizontal scaling, swap the store
   for Redis behind the same `check(key, limit, window_seconds)` interface.
@@ -300,7 +305,7 @@ Provider modes (`AI_PROVIDER`):
 
 | Tier | Recommended free hosting | Notes |
 | --- | --- | --- |
-| Web | Netlify (Next.js runtime) or Vercel | `frontend/`, env `BACKEND_URL` = API public URL |
+| Web | Render Node web service (`onvora-web`); Netlify or Vercel alternatives | `frontend/`, env `BACKEND_URL` = API public URL |
 | API | Render Docker web service (`render.yaml`) | Root `backend/`, container runs `alembic upgrade head` then uvicorn |
 | Database | Render Postgres (free) or Neon | `DATABASE_URL` with TLS; Render internal/external URLs both work |
 

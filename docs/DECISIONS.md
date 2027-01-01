@@ -175,11 +175,35 @@ invented ratings or verification claims. Production should not run the seed unle
 
 ## ADR-014 — Free-tier production topology
 
-**Decision.** Primary documented topology is Netlify (Next.js runtime) + Render Docker web service +
-Render Postgres / Neon. Vercel (Next.js) + Render (API) + Neon is supported and documented as an
-alternative. Vercel Serverless Python is not used because the API uses sync SQLAlchemy pooling.
+**Decision.** Primary documented topology is Render for all three tiers: `onvora-web` (Next.js Node web
+service), `onvora-api` (FastAPI Docker web service) and Render Postgres, declared together in
+`render.yaml`. Netlify and Vercel remain documented alternatives for the web tier (the repository ships
+`netlify.toml` and Vercel instructions). Vercel Serverless Python is not used because the API uses sync
+SQLAlchemy pooling.
 
-**Consequences.** Free tiers can spin down (Render web service cold start ~50 s) and Render free
-Postgres expires after 30 days unless upgraded. Re-deploying uses GitHub integration or
-`vercel --cwd frontend --prod`. All secrets stay in host environment variables; `SECRET_KEY` is
+**Consequences.** Both Render services deploy from `main`; free web services spin down (~50 s cold
+start) and Render free Postgres expires after ~30 days unless upgraded. Blueprint env-var changes are
+applied with **Manual sync → Approve**. All secrets stay in host environment variables; `SECRET_KEY` is
 generated per environment.
+
+---
+
+## ADR-015 — Passwordless sign-in (email OTP + Google) and original marketplace theme
+
+**Decision.** Add two passwordless sign-in flows beside passwords: hashed single-use email OTP codes
+stored in `auth_otp_challenges`, and Google Identity Services ID-token sign-in linked through
+`oauth_accounts`. OTP delivery uses Resend or SMTP; in local development with `noop` the code is returned
+only as `demo_code`, and on the public demo deployment `OTP_DEMO_MODE=true` does the same exclusively for
+`@demo.onvora.app` accounts. Google is enabled by setting `GOOGLE_CLIENT_ID` — no frontend rebuild is
+required because the client ID and availability flags come from `GET /meta/config` at runtime.
+
+The visual system was refreshed into an original "Bharat Market" theme: warm white surfaces, deep navy
+ink, marigold primary actions and teal trust accents, with an IndiaMART-inspired marketplace landing
+page (search, category tiles, supplier cards, trust strip). All logos, copy, layout and artwork are
+original; no third-party brand assets, trade dress or copyrighted media are used.
+
+**Consequences.** OTP/Google-only accounts receive an unguessable random password hash, so password
+login cannot be used until a password is set. Demo OTP exposure is safe only for the public demo accounts
+and must stay disabled for real customer databases. Google sign-in degrades gracefully with a clear
+notice when no client ID is configured. The token remapping in `globals.css` lets legacy semantic utility
+classes render correctly on light surfaces; dark feature bands opt in with the `on-dark` class.

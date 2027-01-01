@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark,
@@ -167,6 +167,32 @@ export function VendorDirectory({ mode }: { mode: "public" | "buyer" }) {
   const [sort, setSort] = useState<"recommended" | "name" | "experience">("recommended");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
+  const [pendingCategorySlug, setPendingCategorySlug] = useState("");
+
+  // Deep links from the marketplace landing/search: /vendors?q=chairs&category=office-furniture
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("q") ?? "";
+    const slug = params.get("category") ?? "";
+    if (q) {
+      setSearch(q);
+      setSubmitted(q);
+    }
+    if (slug) setPendingCategorySlug(slug);
+    if (q || slug) setPage(1);
+  }, []);
+
+  useEffect(() => {
+    if (!pendingCategorySlug) return;
+    const items = categories.data?.items ?? [];
+    if (items.length === 0) return;
+    const match = items.find((c) => c.slug === pendingCategorySlug);
+    if (match) {
+      setCategoryId(match.id);
+      setPage(1);
+    }
+    setPendingCategorySlug("");
+  }, [pendingCategorySlug, categories.data]);
 
   const directoryQuery = useQuery({
     queryKey: ["vendors", "directory", { submitted, categoryId, stateCode, submittedCity, verifiedOnly, sort, page }],

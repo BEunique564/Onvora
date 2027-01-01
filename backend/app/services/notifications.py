@@ -136,25 +136,48 @@ def notify_vendor_members(
     return count
 
 
-def send_email(to_email: str, subject: str, body: str) -> None:
-    """Best-effort email delivery. Console/noop in development; never raises."""
+def send_email(to_email: str, subject: str, body: str) -> bool:
+    """Best-effort email delivery (SMTP or Resend). Noop when unconfigured; never raises.
+
+    Returns True when the message was handed to a configured provider.
+    """
     settings = get_settings()
-    if settings.email_backend != "smtp" or not settings.smtp_host:
+    if settings.email_backend == "noop":
         logger.info("email.noop to=%s subject=%s", to_email, subject)
-        return
+        return False
     try:
-        msg = EmailMessage()
-        msg["From"] = settings.email_from
-        msg["To"] = to_email
-        msg["Subject"] = subject
-        msg.set_content(body)
-        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as smtp:
-            smtp.starttls()
-            if settings.smtp_username and settings.smtp_password:
-                smtp.login(settings.smtp_username, settings.smtp_password)
-            smtp.send_message(msg)
-    except Exception:  # pragma: no cover - depends on external SMTP
+        if settings.email_backend == "resend":
+            if not settings.resend_api_key:
+                logger.info("email.noop to=%s subject=%s (resend key missing)", to_email, subject)
+                return False
+            import httpx
+
+            response = httpx.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {settings.resend_api_key}"},
+                json={"from": settings.email_from, "to": [to_email], "subject": subject, "text": body},
+                timeout=10.0,
+            )
+            response.raise_for_status()
+            return True
+        if settings.email_backend == "smtp":
+            if not settings.smtp_host:
+                logger.info("email.noop to=%s subject=%s (smtp host missing)", to_email, subject)
+                return False
+            msg = EmailMessage()
+            msg["From"] = settings.email_from
+            msg["To"] = to_email
+            msg["Subject"] = subject
+            msg.set_content(body)
+            with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as smtp:
+                smtp.starttls()
+                if settings.smtp_username and settings.smtp_password:
+                    smtp.login(settings.smtp_username, settings.smtp_password)
+                smtp.send_message(msg)
+            return True
+    except Exception:  # pragma: no cover - depends on external provider
         logger.exception("email.send_failed to=%s", to_email)
+    return False
 
 
 def user_email(db: Session, user_id: uuid.UUID) -> str | None:

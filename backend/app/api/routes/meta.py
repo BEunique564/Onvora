@@ -48,6 +48,10 @@ def public_config() -> dict[str, Any]:
         "file_url_ttl_seconds": settings.file_url_ttl_seconds,
         "frontend_url": settings.frontend_url,
         "demo_mode": not settings.is_production,
+        "google_enabled": settings.google_enabled,
+        "google_client_id": settings.google_client_id if settings.google_enabled else None,
+        "otp_enabled": settings.email_delivery_enabled or settings.otp_demo_mode or not settings.is_production,
+        "otp_demo_mode": settings.otp_demo_mode,
     }
 
 

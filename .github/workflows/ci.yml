@@ -73,7 +73,7 @@ jobs:
           alembic upgrade head
 
       - name: Run tests
-        run: pytest tests -q -p no:warnings
+        run: python -m pytest tests -q -p no:warnings
 
   frontend:
     name: Frontend (lint + types + build)

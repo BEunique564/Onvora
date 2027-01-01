@@ -45,6 +45,13 @@ services:
         value: rules
       - key: EMAIL_BACKEND
         value: noop
+      # Public demo convenience: email OTP codes are returned on screen ONLY for
+      # @demo.onvora.app accounts. Set to false (or remove) for real production.
+      - key: OTP_DEMO_MODE
+        value: "true"
+      # Google sign-in: add GOOGLE_CLIENT_ID manually in the Render dashboard
+      # (Google Cloud Console -> OAuth client ID, Web application, authorised JS
+      # origin = https://onvora-web.onrender.com). The web app reads it at runtime.
       - key: DB_POOL_SIZE
         value: "5"
       - key: DB_MAX_OVERFLOW

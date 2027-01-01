@@ -76,6 +76,19 @@ export interface PublicConfig {
   file_url_ttl_seconds: number;
   frontend_url: string;
   demo_mode: boolean;
+  google_enabled: boolean;
+  google_client_id: string | null;
+  otp_enabled: boolean;
+  otp_demo_mode: boolean;
+}
+
+export interface OtpRequestResponse {
+  sent: boolean;
+  channel: "email";
+  delivery: "email" | "demo" | "console";
+  expires_in: number;
+  resend_in: number;
+  demo_code?: string;
 }
 
 export interface LandingStats {

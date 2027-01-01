@@ -1,12 +1,14 @@
 # Database Design
 
 ONVORA targets **PostgreSQL 16+** (developed and tested on PostgreSQL 18). The schema is managed by
-Alembic and contains **43 application tables** plus Alembic's `alembic_version` table.
+Alembic and contains **45 application tables** plus Alembic's `alembic_version` table.
 
 - Initial migration: `backend/migrations/versions/0001_initial_initial_schema.py` (`0001_initial`).
+- Passwordless identity migration: `backend/migrations/versions/0002_passwordless_identity.py`
+  (`0002_passwordless_identity`) adds `auth_otp_challenges` and `oauth_accounts`.
 - ORM models: `backend/app/models/` (`core.py`, `vendor.py`, `request.py`, `quotation.py`, `award.py`,
   `files.py`, `comms.py`, `enums.py`).
-- `alembic check` reports **no drift** between ORM metadata and migrations; the migration is fully
+- `alembic check` reports **no drift** between ORM metadata and migrations; the migration chain is fully
   reversible (`upgrade head` → `downgrade base` → `upgrade head`).
 
 ## Conventions
@@ -66,6 +68,8 @@ erDiagram
 | --- | --- | --- |
 | `users` | Accounts for buyers, vendors, admins | `email` unique (lowercased), `password_hash` (Argon2), `account_type`, `admin_scope`, `token_version`, `is_active`, lockout counters |
 | `refresh_tokens` | Opaque rotating refresh tokens | `token_hash` unique, `family_id`, `expires_at`, `revoked_at`, `replaced_by_hash`; reuse of a rotated token revokes the family |
+| `auth_otp_challenges` | Single-use email OTP login/sign-up codes | `email`, `purpose` (`login` / `signup`, CHECK), SHA-256 `code_hash` (never plaintext), `expires_at`, `attempts` / `max_attempts`, `consumed_at`, optional sign-up payload (`account_type`, `full_name`, `phone`); composite index `(email, created_at)` |
+| `oauth_accounts` | External identity links (Google) | unique `(provider, provider_account_id)`, `user_id` FK cascade, `email`; one Google subject per ONVORA user |
 | `organisations` | Buyer organisations | `gstin`, encrypted PAN, address + `state_code`, onboarding flag, `created_by` |
 | `organisation_members` | Buyer users ↔ organisations | unique `(organisation_id, user_id)`, role `org_admin` / `org_member`, status |
 | `organisation_invitations` | Email invitations to join | unique pending invite per org/email, hashed token, role, expiry, status |
@@ -189,7 +193,7 @@ cd backend
 alembic upgrade head           # apply migrations
 alembic current                # show current revision
 alembic check                  # assert ORM metadata matches migrations
-alembic downgrade -1           # rollback one revision (0001 → base is supported)
+alembic downgrade -1           # rollback one revision (0002 → 0001 → base is supported)
 alembic revision --autogenerate -m "describe change"
 ```
 

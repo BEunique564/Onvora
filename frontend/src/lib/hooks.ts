@@ -2,7 +2,15 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { Category, StatesResponse } from "@/lib/types";
+import type { Category, PublicConfig, StatesResponse } from "@/lib/types";
+
+export function usePublicConfig() {
+  return useQuery({
+    queryKey: ["meta", "config"],
+    queryFn: () => api<PublicConfig>("/meta/config"),
+    staleTime: 5 * 60_000,
+  });
+}
 
 export function useCategories() {
   return useQuery({

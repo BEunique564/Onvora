@@ -42,7 +42,18 @@ Two equivalent transports for the access token:
 1. **Cookie (browser):** `onvora_access` HttpOnly, `SameSite=Lax`, `Secure` in production, 30-minute TTL.
    The refresh token `onvora_refresh` is HttpOnly, scoped to `/api/v1/auth`, 14-day TTL.
 2. **Bearer (API clients):** `Authorization: Bearer <access_token>` using the `access_token` returned by
-   `POST /auth/register`, `POST /auth/login` or `POST /auth/refresh`.
+   `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/otp/verify` or
+   `POST /auth/google`.
+
+**Passwordless options.** Email OTP codes are 6 digits, hashed at rest, single-use, expire in 10 minutes
+and allow 5 attempts. `POST /auth/otp/request` creates a challenge for `purpose: "login"` (existing
+account) or `purpose: "signup"` (requires `account_type`, `full_name`, `phone`). In local development
+with `EMAIL_BACKEND=noop`, and on demo deployments with `OTP_DEMO_MODE=true` for `@demo.onvora.app`
+addresses only, the response includes `demo_code` so the flow can be exercised without an inbox. With
+`EMAIL_BACKEND=resend|smtp`, the code is emailed instead. **Google sign-in** posts the Google Identity
+Services `credential` (ID token) to `POST /auth/google`; the API verifies the token with Google,
+requires a verified email and links the Google subject to an existing email or creates a new account
+with the supplied `account_type` (`buyer` default, or `vendor`).
 
 Refresh tokens are opaque, stored hashed, **rotated on every refresh**. Reuse of an already-rotated
 token revokes the entire token family (replay detection). Changing a password increments
@@ -99,7 +110,7 @@ signed in); `ADMIN` = admin account with required scope.
 | GET | `/health/ready` | PUBLIC | Readiness: checks DB `SELECT 1`; 503 when unreachable |
 | GET | `/api/v1/meta/categories` | PUBLIC | 16 seeded categories with spec templates |
 | GET | `/api/v1/meta/states` | PUBLIC | Indian states/UTs: `{items:[{name, code}], gst_state_codes}` |
-| GET | `/api/v1/meta/config` | PUBLIC | Public config (`max_upload_bytes`, demo mode, allowed MIME types) |
+| GET | `/api/v1/meta/config` | PUBLIC | Public config: upload limits, allowed MIME types, `google_enabled`, `google_client_id`, `otp_enabled`, `otp_demo_mode` |
 | GET | `/api/v1/meta/landing` | PUBLIC | Live landing statistics from real records (no invented metrics) |
 
 ### Auth (`/api/v1/auth`)
@@ -108,6 +119,9 @@ signed in); `ADMIN` = admin account with required scope.
 | --- | --- | --- | --- |
 | POST | `/auth/register` | PUBLIC | Register buyer/vendor (`email`, `password`, `full_name`, `phone`, `account_type`). Sets cookies and returns session |
 | POST | `/auth/login` | PUBLIC | Email + password login; rate limited per IP and email |
+| POST | `/auth/otp/request` | PUBLIC | Request a 6-digit email OTP for login or sign-up; returns `delivery` and `demo_code` only in dev/demo mode |
+| POST | `/auth/otp/verify` | PUBLIC | Verify `{email, code}`; sets auth cookies, returns the session payload. Signs in or creates the account |
+| POST | `/auth/google` | PUBLIC | Verify a Google ID token `{credential, account_type}`; links/creates the user and sets auth cookies |
 | POST | `/auth/refresh` | refresh cookie | Rotate refresh token and issue a new access token |
 | POST | `/auth/logout` | AUTH | Revoke current refresh token and clear cookies |
 | GET | `/auth/me` | AUTH | Current user, account type, membership summary, permissions, onboarding state |
@@ -365,7 +379,31 @@ authoritative example of valid payloads.
 | Login | email | 10 / 5 min |
 | Register | client IP | 10 / hour |
 | Change password | user | 10 / hour |
+| OTP request | client IP / email | 20 / 5 min · 5 / 5 min (plus 30 s resend cooldown) |
+| OTP verify | client IP / email | 30 / 5 min · 10 / 5 min (plus 5 attempts per code) |
+| Google sign-in | client IP | 30 / 5 min |
 | AI requirement extract | user | 20 / 5 min |
 | AI negotiation draft | user | 30 / 5 min |
 
-Limits return `429 RATE_LIMITED` with `Retry-After: 60` and `details.retry_after_seconds`.
+Limits return `429 RATE_LIMITED` with `Retry-After: 60` and `details.retry_after_seconds`. OTP-specific
+codes include `ACCOUNT_NOT_FOUND` (404, login for an unknown email), `EMAIL_TAKEN` (409, signup for an
+existing email), `OTP_RESEND_COOLDOWN` (429), `OTP_INVALID` (401), `OTP_EXPIRED` (401),
+`OTP_ATTEMPTS_EXCEEDED` (429), `OTP_NOT_FOUND` (401), `EMAIL_NOT_CONFIGURED` (503), and Google codes
+`GOOGLE_NOT_CONFIGURED` (503) / `GOOGLE_TOKEN_INVALID` (401).
+
+**OTP request example**
+
+```json
+// POST /api/v1/auth/otp/request
+{ "email": "buyer@demo.onvora.app", "purpose": "login" }
+
+// 200 (demo deployment with OTP_DEMO_MODE=true for @demo.onvora.app only)
+{
+  "sent": true,
+  "channel": "email",
+  "delivery": "demo",
+  "expires_in": 600,
+  "resend_in": 30,
+  "demo_code": "482913"
+}
+```

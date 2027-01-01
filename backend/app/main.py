@@ -46,13 +46,17 @@ opportunities, submit versioned quotations, negotiate and fulfil orders.
 
 **Authentication**: JWT access tokens (30 minutes) are delivered both as an `HttpOnly` cookie
 (`onvora_access`) and a Bearer token; opaque refresh tokens rotate in the `onvora_refresh` cookie.
+Sign-in supports passwords, single-use email OTP codes and Google Identity Services ID tokens.
 Every non-GET request authenticated by cookie must include an allowed `Origin` header (CSRF guard).
 
 **Errors**: all failures use the envelope `{"error": {"code", "message", "details"}, "request_id": "..."}`.
 """
 
 TAGS_METADATA = [
-    {"name": "auth", "description": "Registration, login, refresh-token rotation, profile and password."},
+    {
+        "name": "auth",
+        "description": "Registration, password login, email OTP, Google sign-in, refresh-token rotation, profile and password.",
+    },
     {"name": "organisations", "description": "Buyer organisation onboarding, team members and invitations."},
     {"name": "vendors", "description": "Vendor directory, onboarding, catalogue, verification and saved vendors."},
     {

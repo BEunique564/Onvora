@@ -7,8 +7,8 @@ current `main` branch: **all MVP phases listed below are implemented and tested*
 
 - [x] Monorepo layout (`backend/`, `frontend/`, `docs/`, `.github/`, Docker, Makefile)
 - [x] FastAPI app factory, settings via pydantic-settings, error envelope, request IDs, security headers
-- [x] PostgreSQL schema (43 tables) with Alembic migration `0001_initial` and drift check
-- [x] Next.js 16 + TypeScript + Tailwind 4 design tokens matching the brand mockup
+- [x] PostgreSQL schema (45 tables) with reversible Alembic migrations (`0001_initial`, `0002_passwordless_identity`) and drift check
+- [x] Next.js 16 + TypeScript + Tailwind 4 "Bharat Market" design system — an original, IndiaMART-inspired light B2B marketplace theme (marigold, deep navy, teal) with no third-party assets or trade dress
 - [x] Local development docs, `.env.example` files, CI workflow, Dependabot, Docker Compose
 
 ## Phase 1 — Identity, organisations, vendors ✅
@@ -75,15 +75,19 @@ current `main` branch: **all MVP phases listed below are implemented and tested*
 
 ## Phase 6 — Quality, security, delivery ✅
 
-- [x] Backend test suite: 32 tests covering units, auth/security, CSRF, refresh reuse, tenant
-      isolation, deadlines, AI validation/fallback, uploads, admin access, audit tamper detection and
-      the complete buyer→vendor→payment→review lifecycle
+- [x] Backend test suite: 39 tests covering units, auth/security, email OTP, Google ID-token linking,
+      CSRF, refresh reuse, tenant isolation, deadlines, AI validation/fallback, uploads, admin access,
+      audit tamper detection and the complete buyer→vendor→payment→review lifecycle
+- [x] Email OTP sign-in/sign-up (hashed single-use codes, expiry, attempt limit, resend cooldown) and
+      Google Identity Services sign-in with server-side token verification
+- [x] Marketplace landing page with live stats, category tiles, supplier cards, verified-supplier strip and
+      buyer/seller journeys; light app-wide theme applied consistently to buyer, vendor and admin workspaces
 - [x] Ruff lint clean; frontend ESLint, TypeScript check and production build clean
 - [x] Browser walkthrough of buyer, vendor and admin journeys with zero console errors on fresh loads
 - [x] Idempotent, clearly-labelled demo seed (`python -m app.seed`)
 - [x] Dockerfiles (non-root, healthchecks, standalone Next build) and Docker Compose stack
 - [x] GitHub Actions CI: backend lint/migrations/tests, frontend lint/typecheck/build, Docker builds
-- [x] Render Blueprint (`render.yaml`), Netlify config (`netlify.toml`), deployment guide
+- [x] Render Blueprint (`render.yaml`: `onvora-api` Docker + `onvora-web` Next.js + Render Postgres), Netlify/Vercel alternatives, deployment guide, live demo at `https://onvora-web.onrender.com`
 - [x] Documentation set: README, ARCHITECTURE, DATABASE, API, SECURITY, DECISIONS, DEPLOYMENT
 
 ## Post-MVP roadmap (not implemented)
@@ -93,7 +97,8 @@ current `main` branch: **all MVP phases listed below are implemented and tested*
 | Multi-org membership | Buyer user switching between organisations / departments |
 | Vendor teams | Additional vendor roles (sales, finance, operations) |
 | Payments | Payment gateway integration using `payment_provider_events` webhook ledger |
-| Email | Verified email onboarding, digests, SMTP templates |
+| Email | Verified email onboarding, digests, branded email templates |
+| Sign-in | SMS OTP for mobile numbers, passkeys, organisation SSO |
 | Scale | Redis-backed rate limiter, background job queue for deadline expiry and notifications |
 | Files | Object storage (S3/R2) backend behind the existing `documents` abstraction |
 | Sourcing | Reverse auctions / live bidding events, multi-currency FX, 3-way matching (GRN) |

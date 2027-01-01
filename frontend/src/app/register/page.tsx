@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ArrowRight, Building2, Check, Store } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 import { Alert, Button, Field, Input } from "@/components/ui";
-import { ApiError } from "@/lib/api";
+import { api, ApiError, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/format";
+import type { SessionPayload } from "@/lib/types";
 import { homeFor, useAuth } from "@/app/providers";
 
 type AccountType = "buyer" | "vendor";
@@ -20,7 +22,7 @@ const PASSWORD_RULES = [
 ];
 
 function RegisterForm() {
-  const { register } = useAuth();
+  const { register, establishSession } = useAuth();
   const router = useRouter();
   const [accountType, setAccountType] = useState<AccountType>("buyer");
   const [fullName, setFullName] = useState("");
@@ -32,6 +34,28 @@ function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const [googleNotice, setGoogleNotice] = useState<string | null>(null);
+
+  async function onGoogleCredential(credential: string) {
+    setGoogleError(null);
+    setGoogleNotice(null);
+    setGoogleLoading(true);
+    try {
+      const session = await api<SessionPayload>("/auth/google", {
+        method: "POST",
+        skipRefresh: true,
+        body: { credential, account_type: accountType },
+      });
+      establishSession(session);
+      router.replace(nextUrl && nextUrl !== "/login" ? nextUrl : homeFor(session));
+    } catch (err) {
+      setGoogleError(errorMessage(err));
+    } finally {
+      setGoogleLoading(false);
+    }
+  }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -108,8 +132,8 @@ function RegisterForm() {
           <div className="mt-6 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Account type">
             {(
               [
-                { value: "buyer", title: "I&apos;m buying", label: "Buyer / Organisation", desc: "Post requirements, compare quotes, award and track orders.", icon: Building2 },
-                { value: "vendor", title: "I&apos;m selling", label: "Vendor / Supplier", desc: "List your business, discover opportunities and submit quotes.", icon: Store },
+                { value: "buyer", title: "I'm buying", label: "Buyer / Organisation", desc: "Post requirements, compare quotes, award and track orders.", icon: Building2 },
+                { value: "vendor", title: "I'm selling", label: "Vendor / Supplier", desc: "List your business, discover opportunities and submit quotes.", icon: Store },
               ] as Array<{ value: AccountType; title: string; label: string; desc: string; icon: typeof Building2 }>
             ).map((opt) => {
               const active = accountType === opt.value;
@@ -140,13 +164,42 @@ function RegisterForm() {
             })}
           </div>
 
+          <div className="mt-5">
+            <GoogleAuthButton
+              accountType={accountType}
+              disabled={googleLoading}
+              onCredential={onGoogleCredential}
+              onUnavailable={() =>
+                setGoogleNotice(
+                  "Google sign-up is ready but not configured on this deployment yet. Use the email form below — or set GOOGLE_CLIENT_ID on the API.",
+                )
+              }
+            />
+            {googleLoading ? <p className="mt-2 text-xs text-mist-400">Verifying with Google…</p> : null}
+            {googleNotice ? (
+              <Alert tone="info" className="mt-3">
+                {googleNotice}
+              </Alert>
+            ) : null}
+            {googleError ? (
+              <Alert tone="danger" className="mt-3" title="Google sign-up failed">
+                {googleError}
+              </Alert>
+            ) : null}
+            <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-mist-500">
+              <span className="h-px flex-1 bg-line" />
+              or sign up with email
+              <span className="h-px flex-1 bg-line" />
+            </div>
+          </div>
+
           {error ? (
             <Alert tone="danger" className="mt-5" title="Could not create account">
               {error}
             </Alert>
           ) : null}
 
-          <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
+          <form onSubmit={submit} className="mt-1 space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Full name" htmlFor="full_name" required error={fieldErrors.full_name}>
                 <Input id="full_name" autoComplete="name" placeholder="e.g. Priya Sharma" value={fullName} invalid={Boolean(fieldErrors.full_name)} onChange={(e) => setFullName(e.target.value)} />

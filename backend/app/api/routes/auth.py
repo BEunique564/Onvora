@@ -11,8 +11,17 @@ from app.api.deps import ACCESS_COOKIE, REFRESH_COOKIE, CurrentAuth, DbSession, 
 from app.core.config import get_settings
 from app.core.errors import AuthError
 from app.models.core import User
-from app.schemas.core import ChangePasswordIn, LoginIn, RefreshIn, RegisterIn, UpdateMeIn
-from app.services import accounts
+from app.schemas.core import (
+    ChangePasswordIn,
+    GoogleAuthIn,
+    LoginIn,
+    OtpRequestIn,
+    OtpVerifyIn,
+    RefreshIn,
+    RegisterIn,
+    UpdateMeIn,
+)
+from app.services import accounts, identity
 from app.services.access import get_org_for_user, get_vendor_for_user
 from app.services.serializers import user_dict
 
@@ -110,6 +119,40 @@ def login(data: LoginIn, request: Request, response: Response, db: DbSession) ->
         db,
         email=data.email,
         password=data.password,
+        ip_address=client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+    )
+    set_auth_cookies(response, session)
+    return session_payload(db, session.user)
+
+
+@router.post("/otp/request")
+def request_otp(data: OtpRequestIn, request: Request, db: DbSession) -> dict[str, Any]:
+    enforce_rate_limit(request, "auth.otp.ip", limit=20, window_seconds=300)
+    enforce_rate_limit(request, "auth.otp.email", limit=5, window_seconds=300, subject=str(data.email))
+    return identity.request_otp(db, data, ip_address=client_ip(request))
+
+
+@router.post("/otp/verify")
+def verify_otp(data: OtpVerifyIn, request: Request, response: Response, db: DbSession) -> dict[str, Any]:
+    enforce_rate_limit(request, "auth.otp.verify.ip", limit=30, window_seconds=300)
+    enforce_rate_limit(request, "auth.otp.verify.email", limit=10, window_seconds=300, subject=str(data.email))
+    session = identity.verify_otp(
+        db,
+        data,
+        ip_address=client_ip(request),
+        user_agent=request.headers.get("user-agent"),
+    )
+    set_auth_cookies(response, session)
+    return session_payload(db, session.user)
+
+
+@router.post("/google")
+def google_sign_in(data: GoogleAuthIn, request: Request, response: Response, db: DbSession) -> dict[str, Any]:
+    enforce_rate_limit(request, "auth.google.ip", limit=30, window_seconds=300)
+    session = identity.google_login(
+        db,
+        data,
         ip_address=client_ip(request),
         user_agent=request.headers.get("user-agent"),
     )

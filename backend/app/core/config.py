@@ -56,12 +56,24 @@ class Settings(BaseSettings):
     ai_max_output_tokens: int = 1800
 
     # --- Email (optional) --------------------------------------------------------
-    email_backend: Literal["noop", "smtp"] = "noop"
+    email_backend: Literal["noop", "smtp", "resend"] = "noop"
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: str | None = None
+    resend_api_key: str | None = None
     email_from: str = "ONVORA <no-reply@onvora.app>"
+
+    # --- Passwordless sign-in (email OTP + Google) ------------------------------
+    otp_ttl_minutes: int = 10
+    otp_max_attempts: int = 5
+    otp_resend_seconds: int = 30
+    # Demo mode returns the OTP in the API response only for @demo.onvora.app
+    # accounts. Never enable this for a production database with real customers.
+    otp_demo_mode: bool = False
+    # Google Identity Services client ID. When set, the web app renders the
+    # official "Continue with Google" button and the API verifies ID tokens.
+    google_client_id: str | None = None
 
     # --- Demo / seed -------------------------------------------------------------
     demo_seed_password: str = "OnvoraDemo#2026"
@@ -104,6 +116,18 @@ class Settings(BaseSettings):
     @property
     def ai_enabled(self) -> bool:
         return self.ai_provider in {"openai", "openai_compatible"} and bool(self.ai_api_key)
+
+    @property
+    def email_delivery_enabled(self) -> bool:
+        if self.email_backend == "smtp":
+            return bool(self.smtp_host)
+        if self.email_backend == "resend":
+            return bool(self.resend_api_key)
+        return False
+
+    @property
+    def google_enabled(self) -> bool:
+        return bool(self.google_client_id)
 
 
 @lru_cache

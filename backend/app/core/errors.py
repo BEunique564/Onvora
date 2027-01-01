@@ -65,3 +65,8 @@ class UnsupportedMediaError(AppError):
 class AIProviderError(AppError):
     status_code = 502
     code = "AI_PROVIDER_ERROR"
+
+
+class ServiceUnavailableError(AppError):
+    status_code = 503
+    code = "SERVICE_UNAVAILABLE"
